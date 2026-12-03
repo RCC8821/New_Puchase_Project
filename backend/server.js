@@ -41,6 +41,8 @@ const HeritageRequirement = require('./All_Fms_Api/heritageRequirement');
 const NoIndent = require('./All_Fms_Api/No_Indent');  
 // ✅ NEW - Paradise Routes
 const ParadiseRoutes = require('./All_Fms_Api/Paradise/paradiseRoutes');
+// ✅ NEW - Shivayera Golden Routes
+const ShivayeraRoutes = require('./All_Fms_Api/Shivayera/shivayeraRoutes');
 
 const app = express();
 
@@ -125,6 +127,9 @@ app.use('/api/heritage-requirement', HeritageRequirement);
 
 // ✅ NEW - Paradise Routes (JV Project)
 app.use('/api/paradise', ParadiseRoutes);
+
+// ✅ NEW - Shivayera Golden Routes (JV Project)
+app.use('/api/shivayera', ShivayeraRoutes);
 
 
 app.use('/api', NoIndent);     

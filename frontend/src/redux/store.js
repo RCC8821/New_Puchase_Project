@@ -48,6 +48,9 @@ import { heritageRequirementApi } from '../redux/heritageRequirementSlice';
 // ✅ NEW - Paradise API
 import { paradiseApi } from '../redux/Paradise/ParadiseSlice';
 
+// ✅ NEW - Shivayera Golden API
+import { shivayeraApi } from '../redux/Shivayera/ShivayeraSlice';
+
 export const store = configureStore({
   reducer: {
     [labourApi.reducerPath]: labourApi.reducer,
@@ -61,6 +64,9 @@ export const store = configureStore({
 
     // ✅ NEW - Paradise
     [paradiseApi.reducerPath]: paradiseApi.reducer,
+
+    // ✅ NEW - Shivayera Golden
+    [shivayeraApi.reducerPath]: shivayeraApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware()
@@ -74,5 +80,8 @@ export const store = configureStore({
       .concat(heritageRequirementApi.middleware)
 
       // ✅ NEW - Paradise
-      .concat(paradiseApi.middleware),
+      .concat(paradiseApi.middleware)
+
+      // ✅ NEW - Shivayera Golden
+      .concat(shivayeraApi.middleware),
 });

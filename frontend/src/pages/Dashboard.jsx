@@ -779,6 +779,13 @@ import ParadiseStoreInventory from '../components/Paradise/ParadiseStoreInventor
 import ParadiseSiteEngineer from '../components/Paradise/ParadiseSiteEngineer';
 import ParadiseBOQQty from '../components/Paradise/ParadiseBOQQty';
 
+// ✅ SHIVAYERA GOLDEN COMPONENTS IMPORT
+import ShivayeraDashboard from '../components/Shivayera/ShivayeraDashboard';
+import ShivayeraOutForm from '../components/Shivayera/ShivayeraOutForm';
+import ShivayeraStoreInventory from '../components/Shivayera/ShivayeraStoreInventory';
+import ShivayeraSiteEngineer from '../components/Shivayera/ShivayeraSiteEngineer';
+import ShivayeraBOQQty from '../components/Shivayera/ShivayeraBOQQty';
+
 // ✅ Vendor list (Petty Cash user auto-detect ke liye)
 import { useGetAdvanceDropdownDataQuery, useGetPettyCashPersonsQuery } from '../redux/advanceSlice';
 
@@ -880,6 +887,8 @@ const Dashboard = () => {
     { id: 'heritage', name: 'Heritage', icon: Briefcase, component: HeritageDashboard, path: '/dashboard/heritage', allowedUserTypes: ['admin', 'Signature Requirement', 'Store Inventory'], allowSiteEngineer: true },
     { id: 'heritage-requirement', name: 'Requirement Form', icon: ClipboardList, component: HeritageRequirementForm, path: '/dashboard/heritage/requirement-form', allowedUserTypes: ['admin', 'Signature Requirement'], allowSiteEngineer: true, allowProjectLocked: true },
     { id: 'paradise', name: 'Paradise', icon: Briefcase, component: ParadiseDashboard, path: '/dashboard/paradise', allowedUserTypes: ['admin', 'Signature Requirement', 'Store Inventory'], allowSiteEngineer: true },
+    // ✅ SHIVAYERA GOLDEN ENTRY POINT
+    { id: 'shivayera', name: 'Shivayera Golden', icon: Briefcase, component: ShivayeraDashboard, path: '/dashboard/shivayera', allowedUserTypes: ['admin', 'Signature Requirement', 'Store Inventory'], allowSiteEngineer: true },
   ];
 
   const getPurchasePages = () => {
@@ -982,6 +991,13 @@ const Dashboard = () => {
     'paradise-store': 'Paradise — Store Inventory',
     'paradise-site': 'Paradise — Site Engineer',
     'paradise-boq': 'Paradise — BOQ Quantity',
+
+    // Shivayera Golden
+    'shivayera': 'JV Project — Shivayera Golden',
+    'shivayera-out-form': 'Shivayera Golden — Store Item Out Form',
+    'shivayera-store': 'Shivayera Golden — Store Inventory',
+    'shivayera-site': 'Shivayera Golden — Site Engineer',
+    'shivayera-boq': 'Shivayera Golden — BOQ Quantity',
   };
 
   const handleScroll = useCallback(() => {
@@ -1042,6 +1058,12 @@ const Dashboard = () => {
     if (location.pathname === '/dashboard/paradise/site-engineer') { setSelectedPage('paradise-site'); return; }
     if (location.pathname === '/dashboard/paradise/boq-qty') { setSelectedPage('paradise-boq'); return; }
 
+    // Shivayera Golden sub-routes
+    if (location.pathname === '/dashboard/shivayera/out-form') { setSelectedPage('shivayera-out-form'); return; }
+    if (location.pathname === '/dashboard/shivayera/store-inventory') { setSelectedPage('shivayera-store'); return; }
+    if (location.pathname === '/dashboard/shivayera/site-engineer') { setSelectedPage('shivayera-site'); return; }
+    if (location.pathname === '/dashboard/shivayera/boq-qty') { setSelectedPage('shivayera-boq'); return; }
+
     setSelectedPage(allowed[0].id);
     navigate(allowed[0].path);
   }, [userType, location.pathname, vendorsLoading, isPettyCashUser]);
@@ -1063,6 +1085,10 @@ const Dashboard = () => {
     if (selectedPage === 'paradise-store') return ParadiseStoreInventory;
     if (selectedPage === 'paradise-site') return ParadiseSiteEngineer;
     if (selectedPage === 'paradise-boq') return ParadiseBOQQty;
+    if (selectedPage === 'shivayera-out-form') return ShivayeraOutForm;
+    if (selectedPage === 'shivayera-store') return ShivayeraStoreInventory;
+    if (selectedPage === 'shivayera-site') return ShivayeraSiteEngineer;
+    if (selectedPage === 'shivayera-boq') return ShivayeraBOQQty;
 
     const all = getAllowedPages();
     const found = all.find((p) => p.id === selectedPage);
@@ -1083,6 +1109,13 @@ const Dashboard = () => {
     'paradise-store',
     'paradise-site',
     'paradise-boq',
+  ].includes(selectedPage);
+
+  const isShivayeraSubRoute = [
+    'shivayera-out-form',
+    'shivayera-store',
+    'shivayera-site',
+    'shivayera-boq',
   ].includes(selectedPage);
 
   const displayName = isSiteEngineer
@@ -1156,7 +1189,7 @@ const Dashboard = () => {
               if (menu.pages.length === 0) return null;
 
               const isActive = menu.pages.some((p) => p.id === selectedPage) ||
-                (menu.id === 'jvProject' && (isHeritageSubRoute || isParadiseSubRoute));
+                (menu.id === 'jvProject' && (isHeritageSubRoute || isParadiseSubRoute || isShivayeraSubRoute));
               const isOpen = openDropdown === menu.id;
 
               return (
@@ -1352,7 +1385,7 @@ const Dashboard = () => {
               if (menu.pages.length === 0) return null;
               const isOpen = openDropdown === menu.id;
               const isActive = menu.pages.some((p) => p.id === selectedPage) ||
-                (menu.id === 'jvProject' && (isHeritageSubRoute || isParadiseSubRoute));
+                (menu.id === 'jvProject' && (isHeritageSubRoute || isParadiseSubRoute || isShivayeraSubRoute));
 
               return (
                 <div key={menu.id} style={{ marginBottom: 4 }}>
@@ -1442,7 +1475,7 @@ const Dashboard = () => {
           <div style={{ width: '100%', minHeight: 'calc(100vh - 120px)' }}>
             {userType && vendorsLoading ? (
               <div style={{ padding: 40, textAlign: 'center', color: T.textLight }}>⏳ Loading...</div>
-            ) : isHeritageSubRoute || isParadiseSubRoute ? (
+            ) : isHeritageSubRoute || isParadiseSubRoute || isShivayeraSubRoute ? (
               <Outlet />
             ) : CurrentComponent ? (
               <CurrentComponent selectedPage={selectedPage} />

@@ -46,6 +46,8 @@ const AdvanceSalarySheetId = process.env.Advance_Salary; // ✅ NEW - Advance Sa
 
 const AdvancePettyCashExpensesId = process.env.Advance_Petty_Cash_Expenses
 
+const ShivayeraGoldenSheetId = process.env.SIGNATURE_SHIVAYERA_GOLDEN; // ✅ NEW - Shivayera Golden Sheet ID
+
 module.exports = {
   sheets,
   drive,
@@ -58,5 +60,6 @@ module.exports = {
   CompanyLabourSheetId, // ✅ NEW export
   SignatureParadiseSheetId ,// ✅ NEW export
   AdvanceSalarySheetId , // ✅ NEW export,
-  AdvancePettyCashExpensesId 
+  AdvancePettyCashExpensesId,
+  ShivayeraGoldenSheetId, // ✅ NEW export
 };

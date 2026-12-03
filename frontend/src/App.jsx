@@ -52,6 +52,13 @@ import ParadiseStoreInventory from './components/Paradise/ParadiseStoreInventory
 import ParadiseSiteEngineer from './components/Paradise/ParadiseSiteEngineer';
 import ParadiseBOQQty from './components/Paradise/ParadiseBOQQty';
 
+// ✅ NEW - SHIVAYERA GOLDEN IMPORTS
+import ShivayeraDashboard from './components/Shivayera/ShivayeraDashboard';
+import ShivayeraOutForm from './components/Shivayera/ShivayeraOutForm';
+import ShivayeraStoreInventory from './components/Shivayera/ShivayeraStoreInventory';
+import ShivayeraSiteEngineer from './components/Shivayera/ShivayeraSiteEngineer';
+import ShivayeraBOQQty from './components/Shivayera/ShivayeraBOQQty';
+
 import CompanyApprovel from './components/Labour/CompanyApprovel';
 
 // ✅ NEW - Office Labour Form (Purchase Folder)
@@ -126,6 +133,13 @@ const App = () => {
           <Route path='paradise/store-inventory' element={<ParadiseStoreInventory />} />
           <Route path='paradise/site-engineer' element={<ParadiseSiteEngineer />} />
           <Route path='paradise/boq-qty' element={<ParadiseBOQQty />} />
+
+          {/* ═══ JV PROJECT — SHIVAYERA GOLDEN ROUTES (NEW) ═══ */}
+          <Route path='shivayera' element={<ShivayeraDashboard />} />
+          <Route path='shivayera/out-form' element={<ShivayeraOutForm />} />
+          <Route path='shivayera/store-inventory' element={<ShivayeraStoreInventory />} />
+          <Route path='shivayera/site-engineer' element={<ShivayeraSiteEngineer />} />
+          <Route path='shivayera/boq-qty' element={<ShivayeraBOQQty />} />
         </Route>
       </Routes>
     </BrowserRouter>
