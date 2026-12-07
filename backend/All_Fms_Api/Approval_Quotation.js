@@ -1669,6 +1669,7 @@ router.post('/update-approval', async (req, res) => {
         const expFreight = getValue(r, colMap, ['expectedfrighetcharges']);
         const brandName = getValue(r, colMap, ['brandname4', 'remark4']);
         const pdfUrl = pdfUrlsByIndent[item.indentNo] || '';
+        const creditDays = (r[21] || '').toString().trim(); // ✅ Quotation_Master Column V (Credit in Day's)
 
         const step5Values = [
           'Done',             // BB
@@ -1694,10 +1695,11 @@ router.post('/update-approval', async (req, res) => {
           pdfUrl,             // BV
           brandName,          // BW
           approvalRemark || '', // 🆕 BX COLUMN (Approval Remark)
+          creditDays,         // ✅ BY COLUMN (Credit Days ← Quotation_Master V)
         ];
 
         pfUpdates.push({
-          range: `Purchase_FMS!BB${sheetRow}:BX${sheetRow}`, // 🆕 RANGE EXPANDED TO BX
+          range: `Purchase_FMS!BB${sheetRow}:BY${sheetRow}`, // ✅ RANGE EXPANDED TO BY
           values: [step5Values],
         });
 

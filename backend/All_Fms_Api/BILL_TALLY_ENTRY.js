@@ -8,6 +8,28 @@ const cleanValue = (val) => {
   return String(val).replace(/^'+|'+$/g, '').trim();
 };
 
+// ✅ Sheet date → JS Date (UTC). Serial number (45000) ya "dd/mm/yyyy [hh:mm:ss]" dono chalega
+const parseSheetDate = (val) => {
+  if (val === null || val === undefined || val === '') return null;
+  if (typeof val === 'number' && isFinite(val)) {
+    const ms = Math.round((val - 25569) * 86400) * 1000; // 1899-12-30 epoch, time bhi rakho
+    const d = new Date(ms);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  // "07/12/2026 13:08:00" ya "07/12/2026"
+  const m = String(val).trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if (!m) return null;
+  const d = new Date(Date.UTC(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)));
+  return isNaN(d.getTime()) ? null : d;
+};
+
+// Output: "dd/mm/yyyy HH:mm:ss" (ACTUAL 9 jaisa hi format)
+const formatDDMMYYYY = (d) => {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${p(d.getUTCDate())}/${p(d.getUTCMonth() + 1)}/${d.getUTCFullYear()} ` +
+         `${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())}`;
+};
+
 // ─── GET /api/Bill_Tally_14 ────────────────────────────────
 router.get('/Bill_Tally_14', async (req, res) => {
   try {
@@ -243,6 +265,65 @@ router.post('/bill_tally_entry_14', async (req, res) => {
       }
     });
 
+    // ✅ PLANNED_15 (Billing_FMS DB) = Purchase_FMS ACTUAL 9 (DK) + Credit Days (BY)
+    //    Sirf jab Purchase_FMS Column R (Company) = VRN. RCC par date nahi jaayegi.
+    let planned15Count = 0;
+    try {
+      const pfRes = await sheets.spreadsheets.values.get({
+        spreadsheetId,
+        range: 'Purchase_FMS!A2:DK',
+        valueRenderOption: 'UNFORMATTED_VALUE',
+        dateTimeRenderOption: 'SERIAL_NUMBER',
+      });
+      const pfRows = pfRes.data.values || [];
+      const pfByUid = new Map();
+      pfRows.forEach(r => {
+        const uid = cleanValue(r[1]); // B = UID
+        if (uid && !pfByUid.has(uid)) pfByUid.set(uid, r);
+      });
+
+      // ✅ Billing_FMS Column CV (Grand Total) — is submit me jo likha ja raha hai wahi, warna sheet ka purana
+      const cvWriting = new Map();
+      requests.forEach(r => {
+        const m = r.range.match(/^Billing_FMS!CV(\d+)$/);
+        if (m) cvWriting.set(+m[1], r.values?.[0]?.[0]);
+      });
+      const cvHasNumber = (rowNumber) => {
+        const raw = cvWriting.has(rowNumber)
+          ? cvWriting.get(rowNumber)
+          : (rows[rowNumber - 8] || [])[99]; // CV = index 99 (A8 se)
+        const s = cleanValue(raw).replace(/,/g, '');
+        if (!s || s === '-') return false;
+        return isFinite(Number(s));
+      };
+
+      validRows.forEach(({ item, rowNumber }) => {
+        // ✅ CV me number hai tabhi DB me date — khaali ya "-" ho to nahi
+        if (!cvHasNumber(rowNumber)) return;
+
+        const pf = pfByUid.get(cleanValue(item.uid));
+        if (!pf) return;
+
+        const company = cleanValue(pf[17]).toUpperCase();          // R  = Company (RCC / VRN)
+        if (company !== 'VRN') return;
+
+        const creditDays = parseInt(String(pf[76] ?? '').replace(/[^0-9]/g, ''), 10); // BY = Credit Days
+        if (!creditDays) return;
+
+        const actual9 = parseSheetDate(pf[114]);                   // DK = ACTUAL 9
+        if (!actual9) return;
+
+        const planned = new Date(actual9.getTime());
+        planned.setUTCDate(planned.getUTCDate() + creditDays);
+
+        requests.push({ range: `Billing_FMS!DB${rowNumber}`, values: [[formatDDMMYYYY(planned)]] });
+        planned15Count += 1;
+        console.log(`✅ PLANNED_15 → UID ${item.uid}: ${formatDDMMYYYY(actual9)} + ${creditDays} days = ${formatDDMMYYYY(planned)} (Billing_FMS DB${rowNumber})`);
+      });
+    } catch (pfErr) {
+      console.error('⚠️ PLANNED_15 calculation skipped:', pfErr.message);
+    }
+
     if (requests.length > 0) {
       await sheets.spreadsheets.values.batchUpdate({
         spreadsheetId,
@@ -250,7 +331,7 @@ router.post('/bill_tally_entry_14', async (req, res) => {
       });
     }
 
-    res.json({ success: true, message: 'Bill tally entry 14 updated successfully' });
+    res.json({ success: true, message: 'Bill tally entry 14 updated successfully', planned15Updated: planned15Count });
 
   } catch (error) {
     console.error('Error updating bill tally entry 14:', error);

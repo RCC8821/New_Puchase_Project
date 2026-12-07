@@ -438,9 +438,23 @@ router.get('/Payment_15', async (req, res) => {
       }
     }
 
-    const PLANNED_15 = 105;
-    const NET_AMOUNT_15 = 109;
-    const BALANCE_15 = 111;
+    const COMPANY_NAME = 17;   // R  = Company_Name (RCC / VRN)
+    const PLANNED_15 = 105;    // DB
+    const ACTUAL_15 = 106;     // DC
+    const NET_AMOUNT_15 = 109; // DF
+    const BALANCE_15 = 111;    // DH
+
+    // ✅ Aaj ki date (India time) → "yyyymmdd" number, compare ke liye
+    const todayIST = (() => {
+      const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit', year: 'numeric' })
+        .formatToParts(new Date()).reduce((o, x) => ({ ...o, [x.type]: x.value }), {});
+      return Number(`${p.year}${p.month}${p.day}`);
+    })();
+    // "dd/mm/yyyy [HH:mm:ss]" → yyyymmdd number (na samjhe to null)
+    const dateKey = (s) => {
+      const m = String(s || '').trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);
+      return m ? Number(`${m[3]}${m[2].padStart(2, '0')}${m[1].padStart(2, '0')}`) : null;
+    };
 
     const processedData = billingRows
       .filter(row => {
@@ -452,6 +466,15 @@ router.get('/Payment_15', async (req, res) => {
         if (balanceStr !== '') {
           const balanceNum = parseFloat(balanceStr);
           if (!isNaN(balanceNum) && balanceNum === 0) return false;
+        }
+
+        // ✅ VRN: sirf aaj tak ki PLANNED_15 date + ACTUAL_15 khaali. RCC: pehle jaisa hi.
+        const company = (row[COMPANY_NAME] || "").toString().trim().toUpperCase();
+        if (company === 'VRN') {
+          const actual15 = (row[ACTUAL_15] || "").toString().trim();
+          if (actual15) return false;
+          const plannedKey = dateKey(planned15);
+          if (plannedKey && plannedKey > todayIST) return false;
         }
         return true;
       })

@@ -1779,6 +1779,27 @@ const Take_Quotation = () => {
 
   const addedUIDs = new Set(addedMaterials.map(m => m.selectedUID));
 
+  // ✅ Credit Days rule: sirf TMT Steel Bar → 7 / 15 / 30 dropdown, baaki sab material → 30 fix
+  const CREDIT_DAY_OPTIONS = ['7', '15', '30'];
+  const isTMTSteelBar = (name) => String(name || '').trim().toLowerCase().includes('tmt steel bar');
+  const isTMTOnly = addedMaterials.length > 0 && addedMaterials.every(m => isTMTSteelBar(m.Material_Name));
+
+  // Material badalne par Credit Days sahi rakho
+  useEffect(() => {
+    setSelectedVendors(prev => {
+      let changed = false;
+      const next = prev.map(v => {
+        if (v.paymentTerms !== 'Credit') return v;
+        if (!isTMTOnly && v.creditInDays !== '30') { changed = true; return { ...v, creditInDays: '30' }; }
+        if (isTMTOnly && v.creditInDays && !CREDIT_DAY_OPTIONS.includes(String(v.creditInDays))) {
+          changed = true; return { ...v, creditInDays: '' };
+        }
+        return v;
+      });
+      return changed ? next : prev;
+    });
+  }, [isTMTOnly]);
+
   const openModal = () => {
     setIsModalOpen(true); setCurrentStep(1); setSelectedIndent(null);
     setSelectedVendors([]); setAddedMaterials([]);
@@ -1833,6 +1854,8 @@ const Take_Quotation = () => {
       u[vIdx].name = v?.vendorName || '';
     }
     if (field === 'paymentTerms' && value !== 'Credit') u[vIdx].creditInDays = '';
+    // ✅ Credit select → TMT Steel Bar nahi hai to 30 fix
+    if (field === 'paymentTerms' && value === 'Credit') u[vIdx].creditInDays = isTMTOnly ? '' : '30';
     if (field === 'transportRequired' && value !== 'Yes') u[vIdx].expectedTransportCharges = '';
     if (field === 'freightCharges' && value !== 'Yes') u[vIdx].expectedFreightCharges = '';
     setSelectedVendors(u);
@@ -2549,17 +2572,27 @@ const Take_Quotation = () => {
                           >
                             <option value="">Select</option>
                             <option>Credit</option>
-                            <option>Advance</option>
                           </Sel>
                         </Field>
                         {vendor.paymentTerms === 'Credit' && (
                           <Field label="Credit Days" required>
-                            <input
-                              type="number" value={vendor.creditInDays}
-                              onChange={(e) => handleVendorChange(vIdx, 'creditInDays', e.target.value)}
-                              style={{ ...inputBase, borderColor: !vendor.creditInDays ? T.danger : T.border }}
-                              placeholder="30" onFocus={focusGold} onBlur={blurNormal}
-                            />
+                            {isTMTOnly ? (
+                              // ✅ TMT Steel Bar → 7 / 15 / 30
+                              <Sel
+                                value={vendor.creditInDays}
+                                onChange={(e) => handleVendorChange(vIdx, 'creditInDays', e.target.value)}
+                                invalid={!vendor.creditInDays}
+                              >
+                                <option value="">Select</option>
+                                {CREDIT_DAY_OPTIONS.map(d => <option key={d} value={d}>{d} Days</option>)}
+                              </Sel>
+                            ) : (
+                              // ✅ Baaki sab material → 30 fix (change nahi hoga)
+                              <input
+                                type="number" value="30" readOnly
+                                style={{ ...inputBase, background: '#eef2f7', color: T.textLight, fontWeight: 600, cursor: 'not-allowed' }}
+                              />
+                            )}
                           </Field>
                         )}
                         <Field label="Transport" required>
