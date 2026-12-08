@@ -797,7 +797,7 @@ const StockInfo = ({ info, unit }) => {
 };
 
 const ParadiseOutForm = () => {
-  const FIXED_PROJECT = "Signature Paradise PRJ025";
+  const FIXED_PROJECT = "Signature Paradise PRJ028";
   const navigate = useNavigate();
 
   const userType = sessionStorage.getItem("userType");

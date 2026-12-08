@@ -29,7 +29,7 @@ const ShivayeraDashboard = () => {
       iconBg: `linear-gradient(135deg, ${T.gold}, ${T.goldDark})`,
       iconColor: T.navyDark,
       badge: 'FORM',
-      allowedCheck: (role) => ['admin', 'Signature Requirement'].includes(role),
+      allowedCheck: (role) => ['admin', 'Signature Requirement', 'Shivayera Golden Signature PRJ032'].includes(role),
     },
     {
       id: 'store-inventory',
@@ -42,7 +42,7 @@ const ShivayeraDashboard = () => {
       iconBg: `linear-gradient(135deg, ${T.blue}, #2563eb)`,
       iconColor: '#fff',
       badge: 'STORE',
-      allowedCheck: (role) => ['admin', 'Signature Requirement', 'Store Inventory'].includes(role),
+      allowedCheck: (role) => ['admin', 'Signature Requirement', 'Store Inventory', 'Shivayera Golden Signature PRJ032'].includes(role),
     },
     {
       id: 'site-engineer',
@@ -68,7 +68,8 @@ const ShivayeraDashboard = () => {
       iconBg: `linear-gradient(135deg, #f59e0b, ${T.goldDark})`,
       iconColor: '#fff',
       badge: 'BOQ',
-      allowedCheck: (role) => role === 'admin' || role === 'Signature Requirement' || role?.startsWith('SE_'),
+      allowedCheck: (role) => role === 'admin' || role === 'Signature Requirement' ||
+        role === 'Shivayera Golden Signature PRJ032' || role?.startsWith('SE_'),
     },
   ];
 

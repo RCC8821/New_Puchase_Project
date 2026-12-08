@@ -879,8 +879,10 @@ const blurNormal = (e) => {
 
 const Material_Received = () => {
   const userType = sessionStorage.getItem('userType');
-  const isSignatureReqUser = userType === 'Signature Requirement';
-  const LOCKED_SITE = 'Signature Heritage PRJ024';
+  // ✅ Project login (jaise "Signature Paradise PRJ028") → site apne aap usi project par lock
+  const isProjectUser = /.+\s+prj\d+/i.test(userType || '');
+  const isSignatureReqUser = userType === 'Signature Requirement' || isProjectUser;
+  const LOCKED_SITE = isProjectUser ? userType.trim() : 'Signature Heritage PRJ024';
 
   const [siteNames, setSiteNames] = useState([]);
   const [siteSupervisorMap, setSiteSupervisorMap] = useState({});

@@ -846,7 +846,7 @@ const Dashboard = () => {
     { id: 'Approval_Quotation', name: 'Approval Quotation', icon: Truck, component: Approval_Quotation, path: '/dashboard/Approval_Quotation', allowedUserTypes: ['admin', 'Ravi Rajak'] },
     { id: 'PO', name: 'PO', icon: Truck, component: PO, path: '/dashboard/PO', allowedUserTypes: ['admin', 'Ravi Rajak'] },
     { id: 'Vendor_FollowUp_Material', name: 'Vendor Follow Up Material', icon: Truck, component: Vendor_FollowUp_Material, path: '/dashboard/Vendor_FollowUp_Material', allowedUserTypes: ['admin', 'Neha Masani'] },
-    { id: 'Material_Received', name: 'Material Received', icon: Truck, component: Material_Received, path: '/dashboard/Material_Received', allowedUserTypes: ['admin', 'Material Received', 'Neha Masani', 'Site Engineer', 'Signature Requirement'] },
+    { id: 'Material_Received', name: 'Material Received', icon: Truck, component: Material_Received, path: '/dashboard/Material_Received', allowedUserTypes: ['admin', 'Material Received', 'Neha Masani', 'Site Engineer', 'Signature Requirement', 'Signature Heritage PRJ024', 'Signature Paradise PRJ028', 'Shivayera Golden Signature PRJ032'] },
     { id: 'Final_Material_Received', name: 'Final Material Received', icon: Truck, component: Final_Material_Received, path: '/dashboard/Final_Material_Received', allowedUserTypes: ['admin', 'Neha Masani'] },
     { id: 'MRN', name: 'MRN', icon: Truck, component: MRN, path: '/dashboard/MRN', allowedUserTypes: ['admin', 'Varsha Kahar'] },
     { id: 'Vendor_followup_billing', name: 'Vendor Followup Billing', icon: Truck, component: Vendor_followup_billing, path: '/dashboard/Vendor_followup_billing', allowedUserTypes: ['admin', 'Neha Masani'] },
@@ -884,15 +884,16 @@ const Dashboard = () => {
   ];
 
   const allJvProjectPages = [
-    { id: 'heritage', name: 'Heritage', icon: Briefcase, component: HeritageDashboard, path: '/dashboard/heritage', allowedUserTypes: ['admin', 'Signature Requirement', 'Store Inventory'], allowSiteEngineer: true },
-    { id: 'heritage-requirement', name: 'Requirement Form', icon: ClipboardList, component: HeritageRequirementForm, path: '/dashboard/heritage/requirement-form', allowedUserTypes: ['admin', 'Signature Requirement'], allowSiteEngineer: true, allowProjectLocked: true },
-    { id: 'paradise', name: 'Paradise', icon: Briefcase, component: ParadiseDashboard, path: '/dashboard/paradise', allowedUserTypes: ['admin', 'Signature Requirement', 'Store Inventory'], allowSiteEngineer: true },
+    { id: 'heritage', name: 'Heritage', icon: Briefcase, component: HeritageDashboard, path: '/dashboard/heritage', allowedUserTypes: ['admin', 'Signature Requirement', 'Store Inventory','Signature Heritage PRJ024'], allowSiteEngineer: true },
+    { id: 'heritage-requirement', name: 'Requirement Form', icon: ClipboardList, component: HeritageRequirementForm, path: '/dashboard/heritage/requirement-form', allowedUserTypes: ['admin', 'Signature Requirement','Signature Heritage PRJ024'], allowSiteEngineer: true, allowProjectLocked: true },
+    { id: 'paradise', name: 'Paradise', icon: Briefcase, component: ParadiseDashboard, path: '/dashboard/paradise', allowedUserTypes: ['admin', 'Signature Requirement', 'Store Inventory', 'Signature Paradise PRJ028'], allowSiteEngineer: true },
     // ✅ SHIVAYERA GOLDEN ENTRY POINT
-    { id: 'shivayera', name: 'Shivayera Golden', icon: Briefcase, component: ShivayeraDashboard, path: '/dashboard/shivayera', allowedUserTypes: ['admin', 'Signature Requirement', 'Store Inventory'], allowSiteEngineer: true },
+    { id: 'shivayera', name: 'Shivayera Golden', icon: Briefcase, component: ShivayeraDashboard, path: '/dashboard/shivayera', allowedUserTypes: ['admin', 'Signature Requirement', 'Store Inventory', 'Shivayera Golden Signature PRJ032'], allowSiteEngineer: true },
   ];
 
   const getPurchasePages = () => {
-    if (isProjectLockedUser) return [];
+    // ✅ Project user (jaise Signature Heritage PRJ024) → sirf wahi purchase page jisme uska naam diya ho
+    if (isProjectLockedUser) return allPurchasePages.filter((p) => p.allowedUserTypes.includes(userType));
     return allPurchasePages.filter(
       (p) => p.allowedUserTypes.includes(userType) || (p.allowPettyCash && isPettyCashUser)
     );

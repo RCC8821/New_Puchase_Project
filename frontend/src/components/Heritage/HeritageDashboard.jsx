@@ -43,7 +43,7 @@ const HeritageDashboard = () => {
       badge: 'FORM',
       // Store Inventory को इसका एक्सेस नहीं होगा
       allowedCheck: (userType) =>
-        ['admin', 'Signature Requirement'].includes(userType),
+        ['admin', 'Signature Requirement', 'Signature Heritage PRJ024'].includes(userType),
     },
     {
       id: 'store-inventory',
@@ -58,7 +58,7 @@ const HeritageDashboard = () => {
       badge: 'STORE',
       // ✅ UPDATED: admin, Signature Requirement के साथ Store Inventory को भी अनुमति दी गई है
       allowedCheck: (userType) =>
-        ['admin', 'Signature Requirement', 'Store Inventory'].includes(userType),
+        ['admin', 'Signature Requirement', 'Store Inventory', 'Signature Heritage PRJ024'].includes(userType),
     },
     {
       id: 'site-engineer',
@@ -90,6 +90,7 @@ const HeritageDashboard = () => {
       allowedCheck: (userType) =>
         userType === 'admin' ||
         userType === 'Signature Requirement' ||
+        userType === 'Signature Heritage PRJ024' ||
         userType?.startsWith('SE_'),
     },
   ];
