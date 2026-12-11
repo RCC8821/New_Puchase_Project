@@ -1106,8 +1106,15 @@ const Material_Received = () => {
     }
   };
 
+  // ✅ Chune gaye kisi bhi item ki UNIT CFT ho to Vehicle No required
+  const isCFTSelected = (selectedRequest?.selectedUIDs || []).some(uid => {
+    const item = selectedRequest?.uidModalItems?.find(i => i.uid === uid) || selectedRequest;
+    return String(item?.unitName || '').trim().toUpperCase() === 'CFT';
+  });
+
   const validate = () => {
     if (!materialStatus || !qualityCheck || !challanNo || !truckDelivery || !photoData || !receivedDate) return false;
+    if (isCFTSelected && !String(vehicleNo || '').trim()) return false;
     if (truckDelivery === 'Yes' && !googleFormCompleted) return false;
     const uids = selectedRequest?.selectedUIDs || [];
     
@@ -1119,7 +1126,7 @@ const Material_Received = () => {
   };
 
   const handleSave = async () => {
-    if (!validate()) { setError('Fill all fields, date, qty & BRAND for each UID.'); return; }
+    if (!validate()) { setError(isCFTSelected && !String(vehicleNo || '').trim() ? 'CFT material ke liye Vehicle No required hai.' : 'Fill all fields, date, qty & BRAND for each UID.'); return; }
     const uids = selectedRequest.selectedUIDs || [selectedRequest.uid];
 
     try {
@@ -1621,7 +1628,9 @@ const Material_Received = () => {
                     <label style={labelStyle}>
                       <Truck size={12} style={{ display: 'inline', marginRight: 4 }} />
                       Vehicle No 
-                      <span style={{ marginLeft: 6, fontSize: 10, color: T.textMuted, fontWeight: 500, fontStyle: 'italic' }}>(Optional)</span>
+                      {isCFTSelected
+                        ? <span style={{ color: T.danger }}> *</span>
+                        : <span style={{ marginLeft: 6, fontSize: 10, color: T.textMuted, fontWeight: 500, fontStyle: 'italic' }}>(Optional)</span>}
                       <span style={{ marginLeft: 8, fontSize: 10, color: T.textMuted, background: T.borderLight, padding: '2px 6px', borderRadius: 4 }}>→ Column X</span>
                     </label>
                     <input
@@ -1630,7 +1639,7 @@ const Material_Received = () => {
                       onChange={e => setVehicleNo(e.target.value.toUpperCase())}
                       disabled={isSaving}
                       placeholder="e.g. MH 12 AB 1234"
-                      style={{ ...inputBase, textTransform: 'uppercase', letterSpacing: 1 }}
+                      style={{ ...inputBase, textTransform: 'uppercase', letterSpacing: 1, borderColor: isCFTSelected && !vehicleNo.trim() ? T.danger : T.border }}
                       onFocus={focusGold}
                       onBlur={blurNormal}
                     />
