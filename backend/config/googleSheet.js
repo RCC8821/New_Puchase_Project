@@ -36,7 +36,7 @@ const SignatureProjectSheetId = process.env.SIGNATURE_PROJECT_ID;
 
 const OldPurchaseFormSheetId = process.env.OLDPURCHSEFORM_ID; // ✅ NEW - Old Purchase Form Sheet ID
 
-const AdvanceSheetContractorId= process.env.CONTRSCTOR_ADVANCE_SHEET
+const AdvanceSheetContractorId= process.env.CONTRSCTOR_ADVANCE_SHEET || process.env.CONTRACTOR_ADVANCE_SHEET // ✅ dono spelling chalegi
 
 const CompanyLabourSheetId = process.env.COMPANY_LABOUR_SHEET; // ✅ NEW - Company Labour Sheet ID
 

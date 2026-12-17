@@ -970,7 +970,9 @@ const Advance_payment = () => {
       setFormData(initialState);
       setBankSearch('');
     } catch (err) {
-      setErrorMsg(`❌ Error: ${err?.data?.message || 'Something went wrong'}`);
+      console.error('Submit payment error:', err);
+      const detail = err?.data?.error ? ` — ${err.data.error}` : '';
+      setErrorMsg(`❌ Error: ${err?.data?.message || 'Something went wrong'}${detail}`);
     }
   };
 

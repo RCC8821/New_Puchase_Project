@@ -188,6 +188,14 @@ router.post('/submit-payment', async (req, res) => {
     // ══════════════════════════════════════════════════════════════════
     else if (expHead === 'Contractor') {
 
+      if (!AdvanceSheetContractorId) {
+        return res.status(500).json({
+          success: false,
+          message: 'Contractor sheet ID set nahi hai',
+          error: 'CONTRSCTOR_ADVANCE_SHEET env variable server (Vercel) par add karo',
+        });
+      }
+
       const paymentRowData = [
         timestamp,        // A
         '',               // B

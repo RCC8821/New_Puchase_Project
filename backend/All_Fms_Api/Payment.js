@@ -441,7 +441,9 @@ router.get('/Payment_15', async (req, res) => {
     const COMPANY_NAME = 17;   // R  = Company_Name (RCC / VRN)
     const PLANNED_15 = 105;    // DB
     const ACTUAL_15 = 106;     // DC
+    const STATUS_15 = 107;     // DD
     const NET_AMOUNT_15 = 109; // DF
+    const isAdminView = String(req.query.role || '').trim().toLowerCase() === 'admin';
     const BALANCE_15 = 111;    // DH
 
     // ✅ Aaj ki date (India time) → "yyyymmdd" number, compare ke liye
@@ -467,6 +469,10 @@ router.get('/Payment_15', async (req, res) => {
           const balanceNum = parseFloat(balanceStr);
           if (!isNaN(balanceNum) && balanceNum === 0) return false;
         }
+
+        // ✅ Admin: planned date bhari + STATUS_15 Done nahi (DH 0 pehle hi hata diya) → date ki koi limit nahi
+        const status15 = (row[STATUS_15] || "").toString().trim().toLowerCase();
+        if (isAdminView && status15 !== 'done') return true;
 
         // ✅ VRN: sirf aaj tak ki PLANNED_15 date + ACTUAL_15 khaali. RCC: pehle jaisa hi.
         const company = (row[COMPANY_NAME] || "").toString().trim().toUpperCase();

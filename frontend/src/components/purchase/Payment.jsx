@@ -104,7 +104,10 @@ const Payment15 = () => {
   const fetchInitialData = async () => {
     try {
       setLoading(true);
-      const response = await axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/Payment_15`);
+      const isAdminUser = sessionStorage.getItem('userType') === 'admin';
+      const response = await axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/Payment_15`, {
+        params: isAdminUser ? { role: 'admin' } : {},
+      });
       if (response.data.success) {
         const parseAmount = (value) => {
           if (!value) return 0;
