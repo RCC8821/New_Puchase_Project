@@ -292,7 +292,7 @@ router.get('/get-Final-material-received', async (req, res) => {
 
     const materialResponse = await sheets.spreadsheets.values.get({
       spreadsheetId,
-      range: 'Material_Received!A2:V',
+      range: 'Material_Received!A2:X',
     });
 
     const materialData = materialResponse.data.values || [];
@@ -326,6 +326,8 @@ router.get('/get-Final-material-received', async (req, res) => {
           status:                 row[12]?.toString().trim() || row[8]?.toString().trim() || 'Received', // ✅ Status
           Challan_url:            row[13]?.toString().trim() || '',   
           challanNo:              row[15]?.toString().trim() || '',
+          challanNumber:          row[18]?.toString().trim() || '',                    // ✅ S - Challan_No (table me dikhane ke liye)
+          vehicleNo:              row[23]?.toString().trim() || '',                    // ✅ X - Vehicle No.
           qualityApproved:        row[16]?.toString().trim() || '',
           planned8:               purchaseData.planned8 || '',
           actual8:                purchaseData.actual8 || '',

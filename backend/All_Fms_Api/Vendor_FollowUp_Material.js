@@ -45,6 +45,9 @@ router.get('/get-vendor-follow-up-material', async (req, res) => {
 
         console.log(`Row ${index + 2}: UID="${(row[1] || '').trim()}" PLANNED_7="${planned7}" ACTUAL_7="${actual7}" STATUS_7="${status7}"`);
 
+        // ✅ Reject / Rejected wali rows follow-up list me nahi aayengi
+        if (['reject', 'rejected'].includes(status7.toLowerCase())) return null;
+
         // Show if: (ACTUAL_7 empty + PLANNED_7 filled) OR STATUS_7 = "Partition"
         const isNotDispatched = !actual7 && planned7;
         const isPartition = status7.toLowerCase() === 'partition';
@@ -112,7 +115,10 @@ router.post('/update-vendor-follow-up-material', async (req, res) => {
   try {
     const { uid, status, expected_delivery_date, remark, follow_up_count } = req.body;
 
-    if (!uid || !status || !expected_delivery_date || !remark || follow_up_count === undefined) {
+    // ✅ Reject par date required nahi
+    const isReject = ['reject', 'rejected'].includes(String(status || '').trim().toLowerCase());
+
+    if (!uid || !status || (!isReject && !expected_delivery_date) || !remark || follow_up_count === undefined) {
       return res.status(400).json({
         error: 'Missing required fields: uid, status, expected_delivery_date, remark, follow_up_count'
       });
@@ -161,10 +167,11 @@ router.post('/update-vendor-follow-up-material', async (req, res) => {
         range: `Purchase_FMS!CP${sheetRow}`,
         values: [[newFollowUpCount]],
       },
-      {
+      // Reject par date nahi aati → CQ ki purani date waisi hi rehti hai
+      ...(expected_delivery_date ? [{
         range: `Purchase_FMS!CQ${sheetRow}`,
         values: [[expected_delivery_date]],
-      },
+      }] : []),
       {
         range: `Purchase_FMS!CR${sheetRow}`,
         values: [[remark]],

@@ -948,8 +948,12 @@ const Vendor_FollowUp_Material = () => {
     setRemark('');
   };
 
+  // ✅ Reject par date nahi chahiye, sirf remark required
+  const isReject = status === 'Rejected';
+  const canUpdate = !!status && (isReject || !!expectedDeliveryDate) && !!remark.trim();
+
   const handleUpdate = async () => {
-    if (!status || !expectedDeliveryDate || !remark) {
+    if (!canUpdate) {
       setSaveError('All fields are required');
       return;
     }
@@ -975,7 +979,7 @@ const Vendor_FollowUp_Material = () => {
               body: JSON.stringify({
                 uid: uid,
                 status,
-                expected_delivery_date: expectedDeliveryDate,
+                expected_delivery_date: isReject ? '' : expectedDeliveryDate,
                 remark,
                 follow_up_count: updatedFollowUpCount,
               }),
@@ -1008,7 +1012,7 @@ const Vendor_FollowUp_Material = () => {
             return m;
           })
           .filter(m => {
-            if (selectedUIDs.includes(m.UID) && status === 'Dispatched') {
+            if (selectedUIDs.includes(m.UID) && (status === 'Dispatched' || status === 'Rejected')) {
               return false;
             }
             return true;
@@ -1504,12 +1508,18 @@ const Vendor_FollowUp_Material = () => {
                     <option value="Dispatched">✅ Dispatched (will hide from list)</option>
                     <option value="Not Dispatched">❌ Not Dispatched</option>
                     <option value="Partition">⚠️ Partition (will stay in list)</option>
+                    <option value="Rejected">🚫 Reject (will hide from list)</option>
                   </select>
                   <ChevronDown size={14} style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: T.textMuted, pointerEvents: 'none' }} />
                 </div>
                 {status === 'Dispatched' && (
                   <p style={{ fontSize: 11, color: T.success, marginTop: 4, fontWeight: 600 }}>
                     ✅ Selected UIDs will be removed from follow-up list after update
+                  </p>
+                )}
+                {status === 'Rejected' && (
+                  <p style={{ fontSize: 11, color: T.danger, marginTop: 4, fontWeight: 600 }}>
+                    🚫 Selected UIDs will be removed from follow-up list after update
                   </p>
                 )}
                 {status === 'Partition' && (
@@ -1519,6 +1529,7 @@ const Vendor_FollowUp_Material = () => {
                 )}
               </div>
 
+              {!isReject && (
               <div>
                 <label style={labelStyle}>
                   <Calendar size={12} style={{ display: 'inline', marginRight: 4 }} />
@@ -1530,6 +1541,7 @@ const Vendor_FollowUp_Material = () => {
                   disabled={isSaving} style={inputBase}
                   onFocus={focusGold} onBlur={blurNormal} />
               </div>
+              )}
 
               <div>
                 <label style={labelStyle}>
@@ -1557,18 +1569,18 @@ const Vendor_FollowUp_Material = () => {
                 }}>← Previous</button>
 
               <button onClick={handleUpdate}
-                disabled={isSaving || saveSuccess || !status || !expectedDeliveryDate || !remark}
+                disabled={isSaving || saveSuccess || !canUpdate}
                 style={{
                   display: 'flex', alignItems: 'center', gap: 6,
                   padding: '10px 24px', borderRadius: 8, border: 'none',
                   background: saveSuccess ? T.success
-                    : (status && expectedDeliveryDate && remark && !isSaving)
+                    : (canUpdate && !isSaving)
                       ? `linear-gradient(135deg, ${T.gold}, ${T.goldDark})` : T.border,
                   color: saveSuccess ? 'white'
-                    : (status && expectedDeliveryDate && remark && !isSaving)
+                    : (canUpdate && !isSaving)
                       ? T.navyDark : T.textMuted,
                   fontSize: 13, fontWeight: 700,
-                  cursor: (status && expectedDeliveryDate && remark && !isSaving) ? 'pointer' : 'not-allowed',
+                  cursor: (canUpdate && !isSaving) ? 'pointer' : 'not-allowed',
                 }}>
                 {isSaving ? (
                   <><Loader2 size={15} style={{ animation: 'spin 0.8s linear infinite' }} /> Updating {selectedUIDs.length} UIDs...</>
