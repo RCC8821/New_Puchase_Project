@@ -917,6 +917,8 @@ const Material_Received = () => {
   const [googleFormCompleted, setGoogleFormCompleted] = useState('');
   const [receivedDate, setReceivedDate] = useState('');
   const [vehicleNo, setVehicleNo] = useState(''); // ✅ NEW: Vehicle No state (optional)
+  const [duplicateChallan, setDuplicateChallan] = useState(null); // ✅ same PO + same challan mila to uski detail
+  const savedUidsRef = useRef([]); // isi submit me save ho chuke UIDs (beech me fail ho to dobara save na ho)
   const [photoData, setPhotoData] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -1061,6 +1063,7 @@ const Material_Received = () => {
     setTruckDelivery(''); setGoogleFormCompleted('');
     setReceivedDate('');
     setVehicleNo(''); // ✅ Reset Vehicle No
+    setDuplicateChallan(null); savedUidsRef.current = [];
     setPhotoData(null); setIsModalOpen(true);
     setShowSuccess(false); setError(null); setIsCameraReady(false);
   };
@@ -1106,6 +1109,28 @@ const Material_Received = () => {
     }
   };
 
+  // ✅ Challan No likhte hi check: isi PO par ye challan pehle se to nahi hai
+  const challanCheckUid = isModalOpen ? selectedRequest?.selectedUIDs?.[0] : null;
+  useEffect(() => {
+    setDuplicateChallan(null);
+    if (!challanCheckUid || !challanNo.trim()) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const params = new URLSearchParams({
+          uid: challanCheckUid, challanNo: challanNo.trim(), ignoreUids: savedUidsRef.current.join(','),
+        });
+        const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/check-duplicate-challan?${params}`, { signal: controller.signal });
+        if (!response.ok) return; // Save ke time server dobara check karega
+        const data = await response.json();
+        if (!controller.signal.aborted && data.isDuplicate) setDuplicateChallan(data);
+      } catch (err) {
+        if (err.name !== 'AbortError') console.error('Challan check failed:', err);
+      }
+    }, 500);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [challanNo, challanCheckUid]);
+
   // ✅ Chune gaye kisi bhi item ki UNIT CFT ho to Vehicle No required
   const isCFTSelected = (selectedRequest?.selectedUIDs || []).some(uid => {
     const item = selectedRequest?.uidModalItems?.find(i => i.uid === uid) || selectedRequest;
@@ -1114,6 +1139,7 @@ const Material_Received = () => {
 
   const validate = () => {
     if (!materialStatus || !qualityCheck || !challanNo || !truckDelivery || !photoData || !receivedDate) return false;
+    if (duplicateChallan) return false;
     if (isCFTSelected && !String(vehicleNo || '').trim()) return false;
     if (truckDelivery === 'Yes' && !googleFormCompleted) return false;
     const uids = selectedRequest?.selectedUIDs || [];
@@ -1131,7 +1157,9 @@ const Material_Received = () => {
 
     try {
       setIsSaving(true); setError(null);
+      let isFirstSave = true;
       for (const uid of uids) {
+        if (savedUidsRef.current.includes(uid)) continue;
         const item = selectedRequest.uidModalItems?.find(i => i.uid === uid) || selectedRequest;
 
         const payload = {
@@ -1156,6 +1184,8 @@ const Material_Received = () => {
           vendorName: item.vendorName || '',
           receivedDate: receivedDate,
           vehicleNo: vehicleNo, // ✅ NEW: sending Vehicle No to backend
+          checkDuplicateChallan: isFirstSave,
+          savedUids: savedUidsRef.current,
         };
 
         const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/save-material-receipt`, {
@@ -1164,7 +1194,10 @@ const Material_Received = () => {
           body: JSON.stringify(payload),
         });
         const data = await response.json();
+        if (response.status === 409 && data.isDuplicate) { setDuplicateChallan(data); return; }
         if (!response.ok) throw new Error(data.error || 'Failed');
+        savedUidsRef.current = [...savedUidsRef.current, uid];
+        isFirstSave = false;
       }
       setShowSuccess(true);
       if (materialStatus === 'Full Material') {
@@ -1602,8 +1635,31 @@ const Material_Received = () => {
                   </div>
                   <div>
                     <label style={labelStyle}>Challan No <span style={{ color: T.danger }}>*</span></label>
-                    <input type="text" value={challanNo} onChange={e => setChallanNo(e.target.value)} disabled={isSaving} placeholder="Challan number" style={inputBase} onFocus={focusGold} onBlur={blurNormal} />
+                    <input type="text" value={challanNo} onChange={e => setChallanNo(e.target.value)} disabled={isSaving} placeholder="Challan number" style={{ ...inputBase, borderColor: duplicateChallan ? T.danger : T.border }} onFocus={focusGold} onBlur={blurNormal} />
                   </div>
+                  {duplicateChallan && (
+                    <div role="alert" style={{
+                      gridColumn: '1 / -1', background: T.dangerBg, border: `1.5px solid ${T.danger}`,
+                      borderRadius: 10, padding: '12px 14px', color: T.danger, fontSize: 13,
+                    }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700 }}>
+                        <AlertCircle size={18} style={{ flexShrink: 0 }} />
+                        Ye Challan Number pehle se is PO par dala hua hai
+                      </div>
+                      <div style={{ marginTop: 6, color: T.text }}>
+                        Challan No: <strong>{duplicateChallan.duplicates[0].challanNo}</strong> &nbsp;|&nbsp; PO No: <strong>{duplicateChallan.poNumber}</strong>
+                      </div>
+                      <div style={{ marginTop: 8, maxHeight: 130, overflowY: 'auto' }}>
+                        {duplicateChallan.duplicates.map((d, i) => (
+                          <div key={i} style={{ padding: '6px 0', borderTop: `1px solid ${T.dangerBorder}`, fontSize: 12, color: T.text }}>
+                            <strong>{d.uid}</strong> - {d.materialName} ({d.receivedQty} {d.unitName})
+                            <div style={{ color: T.textLight, fontSize: 11 }}>{d.timestamp}</div>
+                          </div>
+                        ))}
+                      </div>
+                      <div style={{ marginTop: 8, fontSize: 12, fontWeight: 600 }}>Sahi Challan Number dalo, tabhi Save hoga.</div>
+                    </div>
+                  )}
                   <div>
                     <label style={labelStyle}>Truck Delivery <span style={{ color: T.danger }}>*</span></label>
                     <select value={truckDelivery} onChange={e => setTruckDelivery(e.target.value)} disabled={isSaving} style={{ ...inputBase, appearance: 'none', cursor: 'pointer' }} onFocus={focusGold} onBlur={blurNormal}>

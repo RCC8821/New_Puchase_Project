@@ -308,6 +308,61 @@ router.get('/get-material-received-filter-data', async (req, res) => {
 
 
 
+// ─── DUPLICATE CHALLAN CHECK (same PO + same Challan No) ──────────
+const cleanUidKey = (v) => String(v || '').replace(/,/g, '').trim();
+const challanKey = (v) => String(v || '').replace(/[\s\u00A0]+/g, '').toLowerCase();
+
+// ignoreUids = isi submit me abhi-abhi save hue UIDs (unko duplicate nahi maante)
+const findDuplicateChallan = async (uid, challanNo, ignoreUids = []) => {
+  const key = challanKey(challanNo);
+  if (!key) return { poNumber: '', duplicates: [] };
+
+  const response = await sheets.spreadsheets.values.batchGet({
+    spreadsheetId,
+    ranges: ['Purchase_FMS!B2:B', 'Purchase_FMS!CE2:CE', 'Material_Received!A2:X'],
+  });
+  const [uidCol, poCol, received] = response.data.valueRanges.map(r => r.values || []);
+
+  const uidToPO = new Map();
+  uidCol.forEach((r, i) => {
+    const u = cleanUidKey(r[0]);
+    if (u) uidToPO.set(u, String(poCol[i]?.[0] || '').trim());
+  });
+
+  const poNumber = uidToPO.get(cleanUidKey(uid)) || '';
+  if (!poNumber) return { poNumber: '', duplicates: [] };
+
+  const ignore = new Set(ignoreUids.map(cleanUidKey));
+  const duplicates = received
+    .filter(r => {
+      const u = cleanUidKey(r[1]);
+      return u && !ignore.has(u) && uidToPO.get(u) === poNumber && challanKey(r[18]) === key;
+    })
+    .map(r => ({
+      timestamp: String(r[0] || '').trim(),
+      uid: cleanUidKey(r[1]),
+      materialName: String(r[6] || '').trim(),
+      receivedQty: String(r[9] || '').trim(),
+      unitName: String(r[10] || '').trim(),
+      challanNo: String(r[18] || '').trim(),
+    }));
+
+  return { poNumber, duplicates };
+};
+
+router.get('/check-duplicate-challan', async (req, res) => {
+  try {
+    const { uid, challanNo, ignoreUids } = req.query;
+    if (!uid || !challanNo) return res.status(400).json({ error: 'uid and challanNo are required' });
+    const ignore = String(ignoreUids || '').split(',').filter(Boolean);
+    const { poNumber, duplicates } = await findDuplicateChallan(uid, challanNo, ignore);
+    return res.json({ success: true, isDuplicate: duplicates.length > 0, poNumber, duplicates });
+  } catch (error) {
+    console.error('Challan check error:', error.message);
+    return res.status(500).json({ error: 'Failed to check challan', details: error.message });
+  }
+});
+
 router.post('/save-material-receipt', async (req, res) => {
   try {
     const body = req.body;
@@ -329,6 +384,19 @@ router.post('/save-material-receipt', async (req, res) => {
     const receivedQtyNum = parseFloat(receivedQty);
     if (isNaN(receivedQtyNum)) {
       return res.status(400).json({ error: 'Invalid receivedQty' });
+    }
+
+    // ✅ Same PO par same Challan No pehle se ho to save nahi hoga (har submit ke pehle UID par check)
+    if (body.checkDuplicateChallan) {
+      const { poNumber, duplicates } = await findDuplicateChallan(
+        uid, challanNo, Array.isArray(body.savedUids) ? body.savedUids : []
+      );
+      if (duplicates.length > 0) {
+        return res.status(409).json({
+          error: `Challan No. ${challanNo} pehle se ${poNumber} par dala hua hai.`,
+          isDuplicate: true, poNumber, duplicates,
+        });
+      }
     }
 
     let challanUrl = '';
