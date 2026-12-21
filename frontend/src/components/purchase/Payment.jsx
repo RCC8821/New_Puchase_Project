@@ -33,6 +33,15 @@ const blurNormal = (e) => {
 
 const fmt = (n) => Number(n || 0).toLocaleString("en-IN");
 
+// "dd/mm/yyyy HH:mm:ss" -> "yyyy-mm-dd" (date input se compare ke liye)
+const toISODate = (value) => {
+  const m = String(value || "").trim().match(/^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{4})/);
+  return m ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : "";
+};
+const showDate = (iso) => iso.split("-").reverse().join("/");
+// Aaj ki date (India time) "yyyy-mm-dd"
+const getTodayIST = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+
 const Payment15 = () => {
   const [allData, setAllData] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
@@ -42,6 +51,7 @@ const Payment15 = () => {
   const [showData, setShowData] = useState(false);
   const [vendorSearch, setVendorSearch] = useState("");
   const [siteSearch, setSiteSearch] = useState("");
+  const [tillDate, setTillDate] = useState(""); // ✅ is date tak ki PLANNED_15 wale bill (khaali = pehle jaisa)
   const [showVendorList, setShowVendorList] = useState(false);
   const [showSiteList, setShowSiteList] = useState(false);
   const [selectedBills, setSelectedBills] = useState([]);
@@ -143,11 +153,31 @@ const Payment15 = () => {
     } finally { setLoading(false); }
   };
 
+  // ✅ Date filter: PLANNED_15 <= chuni hui date. Date khaali ho to sab bill (pehle jaisa)
+  const applyTillDate = (list) => {
+    if (!tillDate) return list;
+    return list.filter((item) => {
+      const planned = toISODate(item.planned15);
+      return planned && planned <= tillDate;
+    });
+  };
+
+  const handleTillDateChange = (value) => {
+    const today = getTodayIST();
+    if (value && value > today) {
+      alert("Aaj se aage ki date nahi laga sakte");
+      value = today;
+    }
+    setTillDate(value);
+    setShowData(false);
+    setSelectedBills([]); setPaidAmounts({}); setRoundups({});
+  };
+
   const handleFilter = (freshData = null) => {
     const currentVendor = vendorSearchRef.current?.trim();
     const currentSite = siteSearchRef.current?.trim();
     if (!currentVendor) return alert("Please select a vendor");
-    const sourceData = freshData || allData;
+    const sourceData = applyTillDate(freshData || allData);
     const results = sourceData.filter((item) => {
       const vendorMatch = item.vendorFirmName?.trim().toLowerCase() === currentVendor.toLowerCase();
       const siteMatch = (currentSite && currentSite !== "")
@@ -254,6 +284,15 @@ const Payment15 = () => {
   const grandTotal = selectedBills.reduce(
     (sum, uid) => sum + (paidAmounts[uid] || 0) + (roundups[uid] || 0), 0
   );
+
+  // ✅ Date filter ki list + total (vendor / site likha ho to uske hisaab se)
+  const dateBills = !tillDate ? [] : showData ? filteredData : applyTillDate(allData)
+    .filter((item) =>
+      (item.vendorFirmName || "").toLowerCase().includes(vendorSearch.trim().toLowerCase()) &&
+      (item.siteName || "").toLowerCase().includes(siteSearch.trim().toLowerCase()))
+    .sort((a, b) => toISODate(a.planned15).localeCompare(toISODate(b.planned15)));
+  const dateTotal = dateBills.reduce((sum, bill) => sum + getSheetBalance(bill), 0);
+  const dateVendorCount = new Set(dateBills.map((b) => (b.vendorFirmName || "").trim().toLowerCase())).size;
 
   const paymentDetailsLabel = paymentMode === "Cheque" ? "CHEQUE NUMBER" : "PAYMENT DETAILS";
 
@@ -454,6 +493,20 @@ const Payment15 = () => {
           <Search size={16} color={T.gold} />
           <span style={{ fontSize: 14, fontWeight: 700, color: T.navy }}>Filter Bills</span>
         </div>
+        {/* ✅ Date filter */}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'end', marginBottom: 14 }}>
+          <div style={{ width: 220, maxWidth: '100%' }}>
+            <label htmlFor="payment-till-date" style={{ display: 'block', fontSize: 12, fontWeight: 600, color: T.navyLight, marginBottom: 6 }}>Planned Date (is date tak)</label>
+            <input id="payment-till-date" type="date" value={tillDate} max={getTodayIST()}
+              onChange={(e) => handleTillDateChange(e.target.value)} style={inputBase} onBlur={blurNormal} />
+          </div>
+          {tillDate && (
+            <button onClick={() => handleTillDateChange("")} style={{
+              display: 'flex', alignItems: 'center', gap: 6, padding: '0 14px', height: 42, borderRadius: 8,
+              border: `1.5px solid ${T.border}`, background: T.card, color: T.textLight, fontSize: 13, cursor: 'pointer',
+            }}><X size={14} /> Date hatao</button>
+          )}
+        </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: 12, alignItems: 'end' }}>
           {/* Vendor */}
           <div style={{ position: 'relative' }} ref={vendorRef}>
@@ -516,6 +569,58 @@ const Payment15 = () => {
           }}><Search size={14} /> Filter</button>
         </div>
       </div>
+
+      {/* ✅ Date filter: total + bill list (sirf dekhne ke liye) */}
+      {tillDate && (
+        <div style={{ background: T.card, borderRadius: 10, border: `1px solid ${T.border}`, marginBottom: 16, overflow: 'hidden' }}>
+          <div style={{
+            display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12,
+            padding: '14px 18px', borderLeft: `4px solid ${T.gold}`,
+          }}>
+            <div>
+              <div style={{ fontSize: 15, fontWeight: 700, color: T.navy }}>{showDate(tillDate)} tak ke pending bill</div>
+              <div style={{ fontSize: 12, color: T.textLight, marginTop: 2 }}>{dateBills.length} bill | {dateVendorCount} vendor</div>
+            </div>
+            <div style={{ textAlign: 'right' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, color: T.textMuted }}>TOTAL BALANCE</div>
+              <div style={{ fontSize: 22, fontWeight: 800, color: T.success }}>Rs.{fmt(dateTotal)}</div>
+            </div>
+          </div>
+          {!showData && dateBills.length === 0 && (
+            <p style={{ textAlign: 'center', padding: '30px 20px', margin: 0, color: T.textLight, borderTop: `1px solid ${T.border}` }}>Is date tak koi bill nahi hai</p>
+          )}
+          {!showData && dateBills.length > 0 && (
+            <div style={{ overflow: 'auto', maxHeight: '55vh' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+                <thead style={{ position: 'sticky', top: 0 }}>
+                  <tr style={{ background: T.navy }}>
+                    {['#', 'Planned Date', 'Vendor', 'Site', 'Bill No', 'Bill Date', 'Net Amount', 'Balance'].map((h, i) => (
+                      <th key={h} style={{
+                        padding: '10px 14px', textAlign: i >= 6 ? 'right' : 'left', color: T.goldLight,
+                        fontSize: 11, fontWeight: 700, textTransform: 'uppercase', whiteSpace: 'nowrap',
+                      }}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {dateBills.map((bill, i) => (
+                    <tr key={bill.UID} style={{ background: i % 2 ? T.borderLight : T.card, color: T.text }}>
+                      <td style={{ padding: '10px 14px' }}>{i + 1}</td>
+                      <td style={{ padding: '10px 14px', whiteSpace: 'nowrap' }}>{showDate(toISODate(bill.planned15))}</td>
+                      <td style={{ padding: '10px 14px', fontWeight: 600 }}>{bill.vendorFirmName || '—'}</td>
+                      <td style={{ padding: '10px 14px' }}>{bill.siteName || '—'}</td>
+                      <td style={{ padding: '10px 14px' }}>{bill.invoice13 || '—'}</td>
+                      <td style={{ padding: '10px 14px', whiteSpace: 'nowrap' }}>{bill.billDate || '—'}</td>
+                      <td style={{ padding: '10px 14px', textAlign: 'right', whiteSpace: 'nowrap' }}>Rs.{fmt(bill.netAmount16)}</td>
+                      <td style={{ padding: '10px 14px', textAlign: 'right', whiteSpace: 'nowrap', fontWeight: 700 }}>Rs.{fmt(getSheetBalance(bill))}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Bills Display */}
       {showData && (
