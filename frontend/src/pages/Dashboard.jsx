@@ -141,7 +141,7 @@ const Dashboard = () => {
     // ✅ Petty Cash — Approval (Users sheet me userType = "Petty Cash Approval")
   { id: 'petty-cash-approval', name: 'Petty Cash Approval', icon: ClipboardList, component: PettyCashApproval, path: '/dashboard/petty-cash-approval', allowedUserTypes: ['admin', PETTY_CASH_APPROVER_TYPE, 'Govind Ram Nagar', 'Ashok Pandey'] },
 
-    { id: 'No_Indent', name: 'No Indent', icon: Package, component: No_Indent, path: '/dashboard/No_Indent', allowedUserTypes: ['admin', 'Ravi Rajak'] },
+    { id: 'No_Indent', name: 'No Indent', icon: Package, component: No_Indent, path: '/dashboard/No_Indent', allowedUserTypes: ['admin', 'Ravi Rajak','Neha Masani'] },
     { id: 'OfficeLabourForm', name: 'Office Labour Form', icon: HardHat, component: OfficeLabourForm, path: '/dashboard/OfficeLabourForm', allowedUserTypes: ['admin', 'Labour Form'] },
   ];
 
