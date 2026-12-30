@@ -875,7 +875,8 @@ const Advance_payment = () => {
   const siteNames   = dropdownData?.data?.siteNames   || [];
   const vendorFirms = dropdownData?.data?.vendorFirms || [];
   const Banks       = dropdownData?.data?.Banks       || [];
-  const employees   = dropdownData?.data?.employees   || [];
+  const employees   = dropdownData?.data?.employees   || []; // Sheet column D - Advance Petty Cash
+  const salaryEmployees = dropdownData?.data?.salaryEmployees || []; // Sheet column E - Advance Salary
 
   // ============================================================
   // Exp. Head Options
@@ -1014,7 +1015,8 @@ const Advance_payment = () => {
   // ============================================================
   const secondDropdownLabel = isEmployeeBased ? 'Employee Name' : 'Vendor Firm Name';
   const secondDropdownPlaceholder = isEmployeeBased ? '-- Select Employee --' : '-- Select Vendor Firm --';
-  const secondDropdownOptions = isEmployeeBased ? employees : vendorFirms;
+  const secondDropdownOptions = !isEmployeeBased ? vendorFirms
+    : formData.expHead === 'Advance Petty Cash' ? employees : salaryEmployees;
 
   // ============================================================
   // Render

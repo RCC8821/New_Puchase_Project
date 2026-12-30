@@ -49,7 +49,7 @@ router.get('/dropdown-data', async (req, res) => {
   try {
     const response = await sheets.spreadsheets.values.get({
       spreadsheetId,
-      range: 'Advance_Dropdown_Data!A:D',
+      range: 'Advance_Dropdown_Data!A:E',
     });
 
     const rows = response.data.values;
@@ -64,7 +64,8 @@ router.get('/dropdown-data', async (req, res) => {
     const siteNames = [];
     const vendorFirms = [];
     const Banks = [];
-    const employees = [];
+    const employees = [];        // D - Advance Petty Cash
+    const salaryEmployees = [];  // E - Advance Salary
 
     rows.forEach((row, index) => {
       if (index === 0) return; // Header row skip
@@ -73,12 +74,13 @@ router.get('/dropdown-data', async (req, res) => {
       if (row[1] && row[1].trim() !== '') vendorFirms.push(row[1].trim());
       if (row[2] && row[2].trim() !== '') Banks.push(row[2].trim());
       if (row[3] && row[3].trim() !== '') employees.push(row[3].trim());
+      if (row[4] && row[4].trim() !== '') salaryEmployees.push(row[4].trim());
     });
 
     return res.status(200).json({
       success: true,
       message: 'Dropdown data fetched successfully',
-      data: { siteNames, vendorFirms, Banks, employees },
+      data: { siteNames, vendorFirms, Banks, employees, salaryEmployees },
     });
 
   } catch (error) {
