@@ -19,8 +19,9 @@ const ParadiseSiteEngineer = () => {
   const userType = sessionStorage.getItem('userType');
   const engineerName = sessionStorage.getItem('engineerName') || '';
 
-  const isAdmin = userType === 'admin';
-  const displayName = isAdmin ? 'Admin' : engineerName;
+  // Store Inventory user ko bhi admin ki tarah sabhi engineers ka data dikhega
+  const isAdmin = userType === 'admin' || userType === 'Store Inventory';
+  const displayName = userType === 'admin' ? 'Admin' : isAdmin ? userType : engineerName;
   const apiName = isAdmin ? 'admin' : engineerName;
 
   const [data, setData] = useState([]);

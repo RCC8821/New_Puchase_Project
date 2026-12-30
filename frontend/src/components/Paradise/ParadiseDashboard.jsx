@@ -29,7 +29,7 @@ const ParadiseDashboard = () => {
       iconBg: `linear-gradient(135deg, ${T.gold}, ${T.goldDark})`,
       iconColor: T.navyDark,
       badge: 'FORM',
-      allowedCheck: (role) => ['admin', 'Signature Requirement', 'Signature Paradise PRJ028'].includes(role),
+      allowedCheck: (role) => ['admin', 'Signature Requirement', 'Store Inventory', 'Signature Paradise PRJ028'].includes(role),
     },
     {
       id: 'store-inventory',
@@ -55,7 +55,7 @@ const ParadiseDashboard = () => {
       iconBg: `linear-gradient(135deg, ${T.purple}, #7c3aed)`,
       iconColor: '#fff',
       badge: 'SITE',
-      allowedCheck: (role) => role === 'admin' || role?.startsWith('SE_'),
+      allowedCheck: (role) => role === 'admin' || role === 'Store Inventory' || role?.startsWith('SE_'),
     },
     {
       id: 'boq-qty',
@@ -68,7 +68,7 @@ const ParadiseDashboard = () => {
       iconBg: `linear-gradient(135deg, #f59e0b, ${T.goldDark})`,
       iconColor: '#fff',
       badge: 'BOQ',
-      allowedCheck: (role) => role === 'admin' || role === 'Signature Requirement' ||
+      allowedCheck: (role) => role === 'admin' || role === 'Signature Requirement' || role === 'Store Inventory' ||
         role === 'Signature Paradise PRJ028' || role?.startsWith('SE_'),
     },
   ];

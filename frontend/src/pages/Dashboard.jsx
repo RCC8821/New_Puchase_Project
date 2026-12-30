@@ -162,7 +162,7 @@ const Dashboard = () => {
 
   const allJvProjectPages = [
     { id: 'heritage', name: 'Heritage', icon: Briefcase, component: HeritageDashboard, path: '/dashboard/heritage', allowedUserTypes: ['admin', 'Signature Requirement', 'Store Inventory','Signature Heritage PRJ024'], allowSiteEngineer: true },
-    { id: 'heritage-requirement', name: 'Requirement Form', icon: ClipboardList, component: HeritageRequirementForm, path: '/dashboard/heritage/requirement-form', allowedUserTypes: ['admin', 'Signature Requirement','Signature Heritage PRJ024'], allowSiteEngineer: true, allowProjectLocked: true },
+    { id: 'heritage-requirement', name: 'Requirement Form', icon: ClipboardList, component: HeritageRequirementForm, path: '/dashboard/heritage/requirement-form', allowedUserTypes: ['admin', 'Signature Requirement', 'Store Inventory', 'Signature Heritage PRJ024'], allowSiteEngineer: true, allowProjectLocked: true },
     { id: 'paradise', name: 'Paradise', icon: Briefcase, component: ParadiseDashboard, path: '/dashboard/paradise', allowedUserTypes: ['admin', 'Signature Requirement', 'Store Inventory', 'Signature Paradise PRJ028'], allowSiteEngineer: true },
     // ✅ SHIVAYERA GOLDEN ENTRY POINT
     { id: 'shivayera', name: 'Shivayera Golden', icon: Briefcase, component: ShivayeraDashboard, path: '/dashboard/shivayera', allowedUserTypes: ['admin', 'Signature Requirement', 'Store Inventory', 'Shivayera Golden Signature PRJ032'], allowSiteEngineer: true },

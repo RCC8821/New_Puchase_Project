@@ -41,9 +41,8 @@ const HeritageDashboard = () => {
       iconBg: `linear-gradient(135deg, ${T.gold}, ${T.goldDark})`,
       iconColor: T.navyDark,
       badge: 'FORM',
-      // Store Inventory को इसका एक्सेस नहीं होगा
       allowedCheck: (userType) =>
-        ['admin', 'Signature Requirement', 'Signature Heritage PRJ024'].includes(userType),
+        ['admin', 'Signature Requirement', 'Store Inventory', 'Signature Heritage PRJ024'].includes(userType),
     },
     {
       id: 'store-inventory',
@@ -74,7 +73,7 @@ const HeritageDashboard = () => {
       iconColor: '#fff',
       badge: 'SITE',
       allowedCheck: (userType) =>
-        userType === 'admin' || userType?.startsWith('SE_'),
+        userType === 'admin' || userType === 'Store Inventory' || userType?.startsWith('SE_'),
     },
     {
       id: 'boq-qty',
@@ -90,6 +89,7 @@ const HeritageDashboard = () => {
       allowedCheck: (userType) =>
         userType === 'admin' ||
         userType === 'Signature Requirement' ||
+        userType === 'Store Inventory' ||
         userType === 'Signature Heritage PRJ024' ||
         userType?.startsWith('SE_'),
     },

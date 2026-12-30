@@ -38,8 +38,9 @@ const SiteEngineer = () => {
   const engineerName = sessionStorage.getItem('engineerName') || '';
 
   // ✅ Check user role
-  const isAdmin = userType === 'admin';
-  const displayName = isAdmin ? 'Admin' : engineerName;
+  // Store Inventory user ko bhi admin ki tarah sabhi engineers ka data dikhega
+  const isAdmin = userType === 'admin' || userType === 'Store Inventory';
+  const displayName = userType === 'admin' ? 'Admin' : isAdmin ? userType : engineerName;
   const apiName = isAdmin ? 'admin' : engineerName;
 
   const [data, setData] = useState([]);
@@ -315,7 +316,7 @@ const SiteEngineer = () => {
                 padding: '3px 10px', borderRadius: 12,
                 letterSpacing: 1, marginBottom: 4, display: 'inline-block',
               }}>
-                {isAdmin ? '👑 ADMIN ACCESS' : 'SITE ENGINEER'}
+                {userType === 'admin' ? '👑 ADMIN ACCESS' : isAdmin ? 'ALL ENGINEERS' : 'SITE ENGINEER'}
               </span>
               <h1 style={{
                 fontSize: 'clamp(18px, 3vw, 22px)',
